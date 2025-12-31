@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông Điệp Từ Vũ Trụ</title>
+    <style>
+        :root {
+            --primary-color: #d500f9;
+            --secondary-color: #7c43bd;
+            --bg-overlay: rgba(20, 5, 35, 0.85);
+            --love-color: #ff4081; /* Màu hồng cho phần tình yêu */
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            
+            /* LINK ẢNH NỀN */
+            background-image: url('https://i.ibb.co/qY4KzGvN/istockphoto-2007594750-612x612.jpg'); 
+            
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .overlay-container {
+            background: var(--bg-overlay);
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+        }
+
+        /* Nút bí mật góc phải */
+        .secret-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 14px;
+            cursor: pointer;
+            font-style: italic;
+            z-index: 100;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+        .secret-btn:hover {
+            color: #fff;
+            text-shadow: 0 0 5px #fff;
+        }
+
+        .container {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 40px 30px;
+            border-radius: 25px;
+            box-shadow: 0 0 30px var(--primary-color);
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid var(--secondary-color);
+            text-align: center;
+            backdrop-filter: blur(8px);
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            color: #e1bee7;
+            margin-bottom: 25px;
+            font-weight: 300;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 8px; color: #b39ddb; font-size: 14px; }
+
+        input[type="text"], input[type="date"], input[type="password"] {
+            padding: 15px; width: 100%; box-sizing: border-box;
+            border-radius: 12px; border: 2px solid var(--secondary-color);
+            outline: none; background: rgba(255, 255, 255, 0.05);
+            color: #fff; font-size: 16px; transition: 0.3s;
+        }
+        
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+        input:focus { border-color: var(--primary-color); box-shadow: 0 0 15px rgba(213, 0, 249, 0.3); }
+
+        button {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white; padding: 15px 40px; border: none; border-radius: 30px;
+            cursor: pointer; font-size: 18px; font-weight: bold; transition: all 0.4s ease;
+            box-shadow: 0 5px 20px rgba(171, 71, 188, 0.5); width: 100%;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        button:hover:not(:disabled) { transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 30px rgba(171, 71, 188, 0.7); }
+        button:disabled { background: #555; cursor: not-allowed; opacity: 0.7; }
+
+        /* Loading */
+        #loading-container { display: none; margin: 30px 0; }
+        .progress-bar-bg { background: rgba(255,255,255,0.1); border-radius: 15px; height: 20px; overflow: hidden; position: relative; }
+        .progress-bar-fill { background: linear-gradient(90deg, var(--secondary-color), var(--primary-color)); height: 100%; width: 0%; border-radius: 15px; transition: width 0.1s linear; }
+        #progress-text { margin-top: 10px; font-weight: bold; color: var(--primary-color); }
+
+        /* Result Styles */
+        #result { display: none; margin-top: 30px; animation: fadeIn 1s ease-out; }
+        
+        .letter-content {
+            background: rgba(255, 248, 225, 0.08);
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            text-align: justify;
+            font-size: 17px;
+            line-height: 1.8;
+            color: #f3e5f5;
+            white-space: pre-line;
+        }
+
+        .card-display-small {
+            font-size: 50px;
+            float: right;
+            margin-left: 15px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 10px var(--primary-color));
+        }
+        .reversed { transform: rotate(180deg); display:inline-block; }
+
+        .signature {
+            margin-top: 30px;
+            text-align: right;
+            font-style: italic;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        /* --- STYLE RIÊNG CHO PHẦN TRI DUC --- */
+        #tri-duc-login, #tri-duc-section {
+            display: none; /* Mặc định ẩn */
+        }
+        .love-advice-box {
+            background: rgba(255, 64, 129, 0.1);
+            border: 2px solid var(--love-color);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-style: italic;
+            font-size: 18px;
+            line-height: 1.6;
+            color: #ffc1e3;
+        }
+        .love-btn {
+            background: linear-gradient(135deg, #ff4081, #c51162) !important;
+            box-shadow: 0 5px 20px rgba(255, 64, 129, 0.5) !important;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="overlay-container"></div>
+    
+    <div class="secret-btn" onclick="openTriDucLogin()">For Tri Duc...</div>
+
+    <div class="container">
+        <div id="main-interface">
+            <h1>🔮 Kết Nối Vũ Trụ 🔮</h1>
+            
+            <div id="input-area">
+                <p style="color: #b39ddb; margin-bottom: 25px;">Hãy nhập thông tin để nhận bức thư dành riêng cho bạn.</p>
+                <div class="input-group">
+                    <label for="username">Tên của bạn:</label>
+                    <input type="text" id="username" placeholder="VD: An Nhiên">
+                </div>
+                <div class="input-group">
+                    <label for="dob">Ngày tháng năm sinh (1950 - 2026):</label>
+                    <input type="date" id="dob" min="1950-01-01" max="2026-12-31">
+                </div>
+                <br>
+                <button id="btnRutBai" onclick="batDauRutBai()">⭐ Gửi Tín Hiệu ⭐</button>
+            </div>
+
+            <div id="loading-container">
+                <p style="color: var(--primary-color); margin-bottom: 10px;">Vũ trụ đang soạn thư cho bạn...</p>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressBarFill"></div>
+                </div>
+                <div id="progress-text">0%</div>
+            </div>
+
+            <div id="result">
+                <div class="letter-content">
+                    <span id="letterBody"></span>
+                    <div class="signature">
+                        Thân ái,<br>
+                        Vũ Trụ bao la.
+                    </div>
+                </div>
+                <br>
+                <button onclick="location.reload()" style="padding: 10px 20px; font-size: 14px;">Quay lại</button>
+            </div>
+        </div>
+
+        <div id="tri-duc-login">
+            <h1 style="color: var(--love-color)">❤️ Khu Vực Riêng Tư</h1>
+            <p>Vui lòng nhập mật khẩu để tiếp tục.</p>
+            <input type="password" id="passInput" placeholder="Nhập mật mã..." style="margin-bottom: 20px;">
+            <button class="love-btn" onclick="checkPass()">Mở Khóa</button>
+            <p style="margin-top: 10px; font-size: 13px; cursor: pointer; color: #aaa;" onclick="goBackMain()">← Quay lại trang chủ</p>
+        </div>
+
+        <div id="tri-duc-section">
+            <h1 style="color: var(--love-color)">💘 Góc Tình Cảm Trí Đức</h1>
+            <p>Không quan trọng trạng thái hiện tại là gì. Hãy hít thở sâu, nghĩ về chuyện tình cảm của mình và bấm nút.</p>
+            
+            <div id="advice-content" style="display: none;">
+                <div class="love-advice-box" id="loveMsg">
+                    </div>
+            </div>
+            
+            <br>
+            <button class="love-btn" id="btnLove" onclick="getLoveAdvice()">💌 Bốc Quẻ Tình Duyên</button>
+            <p style="margin-top: 20px; font-size: 13px; cursor: pointer; color: #aaa;" onclick="goBackMain()">← Quay lại trang chủ</p>
+        </div>
+
+    </div>
+
+    <script>
+        // === LOGIC CŨ (BỐC TAROT) ===
+        const tarotData = [
+            { icon: "🤡", name: "The Fool", upright: ["lá bài này xuất hiện như một làn gió mới, báo hiệu một hành trình đầy thú vị.", "Vũ trụ nhận thấy bạn đang mang tâm hồn ngây thơ, thuần khiết.", "Đã đến lúc buông bỏ nỗi sợ để thực hiện cú nhảy niềm tin.", "Hãy sống trọn vẹn cho khoảnh khắc hiện tại.", "Vũ trụ sẽ luôn bảo vệ sự trong sáng của bạn."], reversed: ["có vẻ bạn đang đứng trước những quyết định khá liều lĩnh.", "Sự ngây thơ đôi khi lại trở thành điểm yếu.", "Nỗi sợ hãi vô hình nào đó đang kìm hãm bạn.", "Hãy cẩn thận với những hành động bốc đồng.", "Vũ trụ khuyên bạn hãy chậm lại một nhịp."] },
+            { icon: "🧙‍♂️", name: "The Magician", upright: ["bạn đang sở hữu nguồn năng lượng sáng tạo vô tận.", "Đây là thời điểm 'thiên thời địa lợi' để hành động.", "Khả năng của bạn đang ở đỉnh cao, hãy tận dụng nó.", "Vũ trụ ủng hộ mọi hành động có kế hoạch của bạn.", "Hãy tin vào phép màu do chính đôi tay bạn tạo ra."], reversed: ["dường như bạn đang bối rối vì không biết bắt đầu từ đâu.", "Có thể bạn đang bị ai đó thao túng tâm lý.", "Sự thiếu tập trung đang khiến cơ hội trôi qua.", "Cẩn trọng với những ảo vọng xa vời.", "Hãy quay về tìm lại mục đích cốt lõi."] },
+            { icon: "📜", name: "The High Priestess", upright: ["bức màn bí ẩn đang bao phủ, không phải mọi thứ đều dùng logic giải thích được.", "Trực giác bạn đang rất mạnh, hãy lắng nghe nó.", "Có những sự thật vẫn đang ẩn giấu.", "Thời gian tuyệt vời để kết nối tâm linh.", "Câu trả lời sẽ đến trong sự tĩnh lặng."], reversed: ["bạn đang phớt lờ linh cảm để chạy theo ồn ào bên ngoài.", "Sự mất kết nối với cảm xúc gây ra hoang mang.", "Cẩn thận với những bí mật bị lộ tẩy.", "Đừng để sự hời hợt che mờ sự khôn ngoan.", "Hãy quay về chăm sóc đời sống tinh thần."] },
+            { icon: "🤴", name: "The Emperor", upright: ["lá bài mang đến sự ổn định và kỷ luật thép.", "Bạn được kêu gọi trở thành chỗ dựa vững chắc.", "Thành công đến khi bạn biết thiết lập trật tự.", "Lý trí là vũ khí mạnh nhất lúc này.", "Bạn có đủ sức mạnh để kiểm soát tình hình."], reversed: ["coi chừng bạn đang trở nên quá cứng nhắc hoặc độc đoán.", "Thiếu kỷ luật có thể khiến mọi việc lộn xộn.", "Cái tôi quá lớn đang cản trở bạn.", "Đừng để áp lực quyền lực đè nặng.", "Hãy xem xét lại cách sử dụng sức mạnh của mình."] },
+            { icon: "👩‍❤️‍💋‍👨", name: "The Lovers", upright: ["sự kết nối sâu sắc và hài hòa đang hiện diện.", "Bạn đứng trước một lựa chọn quan trọng từ trái tim.", "Tín hiệu tốt lành cho tình yêu và mối quan hệ.", "Sự thống nhất giá trị mang lại bình yên.", "Hãy mở lòng đón nhận tình yêu thương."], reversed: ["đang tồn tại mâu thuẫn nội tâm hoặc bất đồng.", "Bạn cảm thấy giằng xé giữa hai lựa chọn.", "Cẩn trọng với quyết định vội vàng trong tình cảm.", "Thiếu tin tưởng có thể gây ra khoảng cách.", "Hãy dũng cảm đối mặt và giải quyết rạn nứt."] },
+            { icon: "🌞", name: "The Sun", upright: ["niềm vui và hạnh phúc rực rỡ đang ùa vào.", "Mọi bóng tối nghi ngờ sẽ bị xua tan.", "Năng lượng tích cực đang tràn đầy trong bạn.", "Vũ trụ đang mỉm cười với bạn.", "Hãy để đứa trẻ bên trong bạn được vui đùa."], reversed: ["những đám mây lo âu đang che khuất tầm nhìn một chút.", "Niềm vui có thể đến muộn hoặc không trọn vẹn.", "Đừng để bi quan làm quên đi giá trị tốt đẹp.", "Có thể bạn đang hơi tự tin thái quá.", "Kiên nhẫn thêm chút nữa, ánh sáng vẫn ở đó."] },
+            { icon: "💀", name: "Death", upright: ["sự kết thúc cần thiết để mở ra cánh cửa mới.", "Bạn đang bước vào giai đoạn tái sinh.", "Đã đến lúc buông bỏ những gì cũ kỹ.", "Thay đổi là quy luật tất yếu, hãy trôi theo dòng chảy.", "Bình minh mới đang chờ sau đêm dài."], reversed: ["bạn đang cố chấp níu kéo quá khứ.", "Nỗi sợ hãi khiến bạn mắc kẹt.", "Từ chối buông bỏ chỉ làm kéo dài nỗi đau.", "Điều gì đang thực sự kìm chân bạn?", "Chấp nhận cái chết của cái cũ để cái mới đâm chồi."] }
+        ];
+
+        const universeMessages = ["Vũ trụ đang sắp xếp lại mọi thứ.", "Đừng sợ hãi bóng tối.", "Câu trả lời đang ở ngay bên trong bạn.", "Hãy buông bỏ những gì không còn phục vụ bạn.", "Một cánh cửa đóng lại là để cánh cửa khác mở ra.", "Bạn mạnh mẽ hơn bạn nghĩ.", "Tình yêu thương là tần số cao nhất.", "Tập trung vào điều bạn muốn.", "Bạn luôn được bảo vệ."];
+
+        function batDauRutBai() {
+            const nameInput = document.getElementById('username');
+            const dobInput = document.getElementById('dob');
+            if (nameInput.value.trim() === "") { alert("Vũ trụ cần biết tên bạn!"); return; }
+            if (dobInput.value === "") { alert("Vui lòng nhập ngày sinh."); return; }
+            const year = new Date(dobInput.value).getFullYear();
+            if (year < 1950 || year > 2026) { alert("Năm sinh từ 1950 đến 2026 thôi nhé!"); return; }
+
+            document.getElementById('btnRutBai').disabled = true;
+            document.getElementById('btnRutBai').innerText = "Đang Soạn Thư...";
+            document.getElementById('input-area').style.display = 'none';
+            runLoadingSimulation();
+        }
+
+        function runLoadingSimulation() {
+            const loadingContainer = document.getElementById('loading-container');
+            const progressBarFill = document.getElementById('progressBarFill');
+            const progressText = document.getElementById('progress-text');
+            loadingContainer.style.display = 'block';
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress++;
+                progressBarFill.style.width = progress + '%';
+                progressText.innerText = `${progress}%`;
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => { loadingContainer.style.display = 'none'; vietThu(); }, 500);
+                }
+            }, 30);
+        }
+
+        function vietThu() {
+            const name = document.getElementById('username').value;
+            const randomCardIndex = Math.floor(Math.random() * tarotData.length);
+            const card = tarotData[randomCardIndex];
+            const isReversed = Math.random() < 0.5;
+            let meanings = isReversed ? (card.reversed || card.upright) : card.upright;
+            let fullMeaning = meanings.join(' '); 
+            const randomMsgIndex = Math.floor(Math.random() * universeMessages.length);
+            const extraMsg = universeMessages[randomMsgIndex];
+            let cardIconHtml = `<span class="card-display-small ${isReversed ? 'reversed' : ''}">${card.icon}</span>`;
+            let orientationText = isReversed ? "(Ngược)" : "(Xuôi)";
+            let letterText = `Thân gửi <strong>${name}</strong>,\n\nCảm ơn bạn đã gửi tín hiệu. Vũ trụ đã lắng nghe và gửi đến bạn lá bài <strong>${card.name} ${orientationText}</strong>. ${cardIconHtml}\n\nVề lá bài này, ${fullMeaning}\n\nLời nhắn dành cho bạn: "${extraMsg}"\n\nChúc bạn luôn bình an.\n`;
+            document.getElementById('letterBody').innerHTML = letterText;
+            document.getElementById('result').style.display = 'block';
+        }
+
+        // ============================================
+        // === PHẦN LOGIC MỚI CHO TRI DUC ===
+        // ============================================
+
+        const loveAdvices = [
+            "Đừng cố đi tìm câu trả lời ngay lúc này. Sự im lặng cũng là một loại câu trả lời. Hãy để mọi thứ diễn ra tự nhiên.",
+            "Có vẻ như bạn đang hy sinh quá nhiều mà quên mất bản thân mình. Tình yêu bền vững phải đến từ sự cân bằng giữa cho và nhận.",
+            "Một người cũ hoặc một vấn đề cũ sẽ quay lại để thử thách bạn. Lần này, hãy xử lý nó bằng sự trưởng thành, đừng lặp lại sai lầm.",
+            "Nếu đang phân vân, hãy chọn con đường khiến bạn thấy bình yên nhất, chứ không phải con đường khiến tim bạn đập nhanh nhất.",
+            "Sắp tới sẽ có tín hiệu tốt từ người mà bạn đang để ý. Nhưng hãy nhớ: chậm mà chắc, đừng vồ vập.",
+            "Đừng sợ sự cô đơn. Chính trong khoảng thời gian này, bạn đang được mài giũa để xứng đáng với một tình yêu chất lượng hơn sắp tới.",
+            "Hãy cẩn thận với những hiểu lầm trong giao tiếp. Đừng nhắn tin khi đang nóng giận, hãy nói chuyện trực tiếp nếu có thể.",
+            "Bạn xứng đáng được yêu thương, không phải vì bạn làm gì cho người khác, mà vì chính con người bạn. Hãy tin vào giá trị của mình.",
+            "Mối quan hệ này cần thêm 'gia vị'. Hãy thử làm điều gì đó mới mẻ hoặc bất ngờ, đừng để sự nhàm chán giết chết cảm xúc.",
+            "Đừng so sánh chuyện tình cảm của mình với người khác trên mạng xã hội. Mỗi người có một múi giờ hạnh phúc riêng.",
+            "Có ai đó đang âm thầm quan tâm đến bạn đấy, chỉ là bạn đang mải nhìn về hướng khác nên chưa nhận ra thôi.",
+            "Kiên nhẫn là chìa khóa lúc này. Dục tốc bất đạt. Cái gì thuộc về bạn thì đi một vòng trái đất nó vẫn sẽ về với bạn.",
+            "Hãy học cách tha thứ cho bản thân mình trước về những chuyện đã qua. Khi bạn nhẹ lòng, tình yêu mới sẽ tới.",
+            "Trực giác của bạn về người ấy là đúng đấy. Đừng lờ đi những dấu hiệu 'cờ đỏ' (red flag) mà bạn đang cảm nhận được.",
+            "Tình yêu không phải là nhìn nhau, mà là cùng nhau nhìn về một hướng. Hãy xem mục tiêu tương lai của cả hai có khớp nhau không."
+        ];
+
+        function openTriDucLogin() {
+            document.getElementById('main-interface').style.display = 'none';
+            document.getElementById('tri-duc-login').style.display = 'block';
+            document.getElementById('tri-duc-section').style.display = 'none';
+        }
+
+        function goBackMain() {
+            document.getElementById('main-interface').style.display = 'block';
+            document.getElementById('tri-duc-login').style.display = 'none';
+            document.getElementById('tri-duc-section').style.display = 'none';
+            document.getElementById('passInput').value = ""; // Xóa pass đã nhập
+        }
+
+        function checkPass() {
+            const pass = document.getElementById('passInput').value;
+            if (pass === "1836") {
+                document.getElementById('tri-duc-login').style.display = 'none';
+                document.getElementById('tri-duc-section').style.display = 'block';
+            } else {
+                alert("Mật mã không đúng. Bạn không phải Tri Duc!");
+            }
+        }
+
+        function getLoveAdvice() {
+            // 1. Lấy cái nút
+            const btn = document.getElementById('btnLove');
+            
+            // 2. Khóa nút lại ngay lập tức
+            btn.disabled = true;
+            btn.innerText = "Đã Nhận Thông Điệp";
+            btn.style.opacity = "0.7";
+
+            // 3. Logic chọn lời khuyên như cũ
+            const randomIndex = Math.floor(Math.random() * loveAdvices.length);
+            const advice = loveAdvices[randomIndex];
+            
+            const adviceBox = document.getElementById('loveMsg');
+            const adviceContainer = document.getElementById('advice-content');
+            
+            adviceContainer.style.display = 'none';
+            
+            setTimeout(() => {
+                adviceBox.innerHTML = `"${advice}"`;
+                adviceContainer.style.display = 'block';
+            }, 200);
+        }
+    </script>
+</body>
+</html>
